@@ -227,8 +227,8 @@ Here are the **key attack surfaces** for your CAN/LIN probe authentication syste
 
 
 
-Solutions:
-Here’s a **novel, low-cost hybrid approach** combining software-defined frames with minimal hardware tweaks:
+### Solutions:
+
 
 ---
 
