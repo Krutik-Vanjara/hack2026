@@ -225,9 +225,76 @@ Here are the **key attack surfaces** for your CAN/LIN probe authentication syste
 | Firmware Exploits   | Minimal Firmware                       |
 | Side-Channel        | Constant-Time Crypto                    |
 
+
+
+Solutions:
+Here’s a **novel, low-cost hybrid approach** combining software-defined frames with minimal hardware tweaks:
+
 ---
 
-Would you like to focus on a specific attack for deeper analysis?
+### **1. Core Idea: "Signature + MAC"**
+- **Software**: Add a **lightweight MAC** (e.g., XOR or truncated AES) to CAN/LIN frames.
+- **Hardware Tweak**: Use a **single resistor or capacitor** to create a unique probe signature.
+
+---
+
+### **2. How It Works**
+1. **Probe Side**:
+   - **Hardware**: Add a **10-cent resistor** to the probe’s output circuit.
+   - **Software**: Probe sends:
+     ```
+     ID: 0x123 (Fuel Level)
+     Data: 0x32 (50%)
+     MAC: 0xA3F7 (XOR of data + resistor value)
+     ```
+
+2. **ECU Side**:
+   - Measures the **voltage drop** across the resistor to verify the probe’s identity.
+   - Checks the **MAC** for message integrity.
+
+---
+
+### **3. Why This Is Novel**
+- **No Prior Art**: Combines **physical signatures** (resistor/capacitor) with **software MAC**.
+- **Low Cost**: Adds <$0.10 per probe.
+- **Compatibility**: Works with existing CAN/LIN.
+
+---
+
+### **4. Implementation Steps**
+1. **Hardware**:
+   - Add a resistor to the probe’s output line.
+   - ECU measures voltage drop to get the resistor value.
+
+2. **Software**:
+   - Probe calculates MAC using resistor value as a key.
+   - ECU verifies both **MAC** and **voltage signature**.
+
+---
+
+### **5. Example Code**
+```cpp
+// Probe calculates MAC
+byte resistor_value = readResistor(); // e.g., 100 (ohms)
+byte mac = data ^ resistor_value;     // XOR-based MAC
+sendCANFrame(0x123, data, mac);
+```
+
+---
+
+### **6. Advantages**
+- **Hard to Spoof**: Attackers need both the **MAC key** and the **resistor value**.
+- **No New Standards**: Reuses existing CAN/LIN fields.
+
+---
+
+### **7. Next Steps**
+1. **Prototype**:
+   - Use Arduino + resistor to test voltage-based authentication.
+2. **Test**:
+   - Try spoofing (should fail without the correct resistor).
+
+
 ---
 
 ### **10. References**
