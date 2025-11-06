@@ -122,6 +122,112 @@ Here’s a **formal report** integrating your research with the solutions we’v
    - Test spoof/replay attempts.
    - Validate drift tolerance without time sync.
 
+Here are the **key attack surfaces** for your CAN/LIN probe authentication system, along with how your solution mitigates them:
+
+---
+
+### **1. Spoofing Attacks**
+- **Description**: Attackers send fake messages pretending to be legitimate probes.
+- **Example**: Sending `ID: 0x123, Data: 100%` to fake a full fuel tank.
+- **Mitigation**:
+  - **CMAC**: Only messages with valid MACs are accepted.
+  - **Dynamic Keys**: Rotating keys prevent long-term spoofing.
+
+---
+
+### **2. Replay Attacks**
+- **Description**: Attackers capture and resend legitimate messages.
+- **Example**: Replaying a valid `Fuel Level: 50%` message later.
+- **Mitigation**:
+  - **Rolling Counters**: Each message includes a counter to detect replays.
+  - **Sliding Window**: ECU accepts messages only within a valid time window.
+
+---
+
+### **3. Tampering**
+- **Description**: Attackers alter message data in transit.
+- **Example**: Changing `Fuel Level: 50%` to `Fuel Level: 0%`.
+- **Mitigation**:
+  - **MAC**: Any alteration invalidates the MAC.
+
+---
+
+### **4. Man-in-the-Middle (MITM)**
+- **Description**: Attackers intercept and modify messages.
+- **Example**: Intercepting and altering CAN frames.
+- **Mitigation**:
+  - **End-to-End MAC**: Ensures data integrity from probe to ECU.
+
+---
+
+### **5. Key Theft**
+- **Description**: Attackers extract cryptographic keys from probes.
+- **Example**: Stealing keys from probe memory.
+- **Mitigation**:
+  - **PUFs**: Keys are derived from hardware, not stored.
+  - **Short-Lived Keys**: Keys rotate frequently.
+
+---
+
+### **6. Denial-of-Service (DoS)**
+- **Description**: Flooding the bus to disrupt communication.
+- **Example**: Sending excessive messages to overwhelm the ECU.
+- **Mitigation**:
+  - **Rate Limiting**: ECU ignores excessive messages.
+  - **Fail-Safe Mode**: Falls back to last valid data.
+
+---
+
+### **7. Physical Attacks**
+- **Description**: Direct access to the CAN/LIN bus.
+- **Example**: Connecting to the OBD-II port to inject messages.
+- **Mitigation**:
+  - **Physical Security**: Secure access to the bus.
+  - **Bus-Level Trust**: ECU monitors electrical signals for anomalies.
+
+---
+
+### **8. Timing Attacks**
+- **Description**: Exploiting timing patterns to infer keys or behavior.
+- **Example**: Analyzing message timing to predict keys.
+- **Mitigation**:
+  - **Jitter Tolerance**: ECU accepts messages within a timing window.
+
+---
+
+### **9. Firmware Exploitation**
+- **Description**: Exploiting vulnerabilities in probe firmware.
+- **Example**: Buffer overflows to gain control.
+- **Mitigation**:
+  - **Minimal Firmware**: Probes run only essential code.
+
+---
+
+### **10. Side-Channel Attacks**
+- **Description**: Using power/EM emissions to infer keys.
+- **Example**: Measuring power consumption to extract keys.
+- **Mitigation**:
+  - **Constant-Time Crypto**: Prevents timing leaks.
+
+---
+
+### **Summary Table**
+| **Attack Surface**  | **Mitigation**                          |
+|---------------------|----------------------------------------|
+| Spoofing            | CMAC + Dynamic Keys                     |
+| Replay              | Rolling Counters + Sliding Window       |
+| Tampering           | MAC                                    |
+| MITM                | End-to-End MAC                         |
+| Key Theft           | PUFs + Short-Lived Keys                 |
+| DoS                 | Rate Limiting + Fail-Safe               |
+| Physical Access     | Bus-Level Trust                        |
+| Timing Attacks      | Jitter Tolerance                       |
+| Firmware Exploits   | Minimal Firmware                       |
+| Side-Channel        | Constant-Time Crypto                    |
+
+---
+
+Would you like to focus on a specific attack for deeper analysis?
 ---
 
 ### **10. References**
